@@ -1,0 +1,247 @@
+﻿@model PetPals.ViewModels.OrderDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Order.OrderNumber;
+    var order = Model.Order;
+
+    var progress = order.Status switch
+    {
+        PetPals.Models.OrderStatus.Pending => 15,
+        PetPals.Models.OrderStatus.Confirmed => 35,
+        PetPals.Models.OrderStatus.Packing => 55,
+        PetPals.Models.OrderStatus.Packed => 70,
+        PetPals.Models.OrderStatus.OutForDelivery => 88,
+        PetPals.Models.OrderStatus.Delivered => 100,
+        _ => 0
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="badge bg-light text-purple border mb-2">
+            <i class="bi bi-bag-check"></i> Order Tracking
+        </span>
+        <h1 class="section-title mb-1">@order.OrderNumber</h1>
+        <p class="text-muted mb-0">
+            Placed @order.PlacedAt.ToString("dd MMM yyyy, hh:mm tt")
+        </p>
+    </div>
+
+    <span class="badge bg-primary fs-6 px-3 py-2">
+        @order.Status
+    </span>
+</div>
+
+@if (order.Status == PetPals.Models.OrderStatus.Cancelled)
+{
+    <div class="alert alert-danger rounded-4">
+        <i class="bi bi-x-circle"></i>
+        This order was cancelled
+        @if (order.CancelledAt.HasValue)
+        {
+            <span>
+                on @order.CancelledAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+            </span>
+        }
+        .
+    </div>
+}
+else
+{
+    <section class="pet-card p-4 mb-4">
+        <div class="progress" style="height: 16px;">
+            <div class="progress-bar bg-success"
+                 role="progressbar"
+                 style="width: @progress%">
+            </div>
+        </div>
+
+        <div class="row text-center small mt-3 g-2">
+            <div class="col">Pending</div>
+            <div class="col">Confirmed</div>
+            <div class="col">Packing</div>
+            <div class="col">Packed</div>
+            <div class="col">Out for Delivery</div>
+            <div class="col">Delivered</div>
+        </div>
+    </section>
+}
+
+<div class="row g-4 align-items-start">
+    <section class="col-lg-8">
+        <section class="pet-card p-4 mb-4">
+            <h4 class="fw-bold mb-3">Ordered Products</h4>
+
+            <div class="d-grid gap-3">
+                @foreach (var item in order.Items)
+                {
+                    <article class="border rounded-4 p-3 bg-white">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-3">
+                                <img src="@item.ProductImageUrl"
+                                     alt="@item.ProductName"
+                                     class="w-100 rounded-4 object-fit-cover"
+                                     style="height: 140px;" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <strong>@item.ProductName</strong>
+                                <br />
+                                <small class="text-muted">
+                                    SKU: @item.ProductSku
+                                    @if (!string.IsNullOrWhiteSpace(item.WeightOrSize))
+                                    {
+                                        <span> • @item.WeightOrSize</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.Flavor))
+                                    {
+                                        <span> • @item.Flavor</span>
+                                    }
+                                </small>
+                                <br />
+                                <span>
+                                    Qty @item.Quantity ×
+                                    Rs. @item.UnitPrice.ToString("N0")
+                                </span>
+
+                                @if (!string.IsNullOrWhiteSpace(item.CustomerNote))
+                                {
+                                    <br />
+                                    <small class="text-muted">
+                                        Note: @item.CustomerNote
+                                    </small>
+                                }
+                            </div>
+
+                            <div class="col-md-3 text-md-end">
+                                <strong class="fs-5">
+                                    Rs. @item.LineTotal.ToString("N0")
+                                </strong>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <section class="pet-card p-4">
+            <h4 class="fw-bold mb-3">
+                <i class="bi bi-geo-alt text-purple"></i>
+                Delivery Address
+            </h4>
+
+            <p class="mb-1">
+                <strong>@order.CustomerName</strong><br />
+                @order.DeliveryAddressLine1
+                @if (!string.IsNullOrWhiteSpace(order.DeliveryAddressLine2))
+                {
+                    <span>, @order.DeliveryAddressLine2</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(order.Area))
+                {
+                    <span>, @order.Area</span>
+                }
+                , @order.City, @order.Province
+                @if (!string.IsNullOrWhiteSpace(order.PostalCode))
+                {
+                    <span> @order.PostalCode</span>
+                }
+            </p>
+
+            <p class="mb-1">
+                <i class="bi bi-telephone"></i>
+                @order.CustomerPhone
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(order.Landmark))
+            {
+                <p class="mb-1">
+                    <i class="bi bi-pin-map"></i>
+                    @order.Landmark
+                </p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(order.DeliveryInstructions))
+            {
+                <p class="mb-1">
+                    <i class="bi bi-info-circle"></i>
+                    @order.DeliveryInstructions
+                </p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(order.CustomerNotes))
+            {
+                <p class="mb-0">
+                    <i class="bi bi-chat-left-text"></i>
+                    @order.CustomerNotes
+                </p>
+            }
+        </section>
+    </section>
+
+    <aside class="col-lg-4">
+        <section class="pet-card p-4 sticky-top" style="top: 150px;">
+            <h4 class="fw-bold mb-3">Payment Summary</h4>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span>Subtotal</span>
+                <strong>Rs. @order.Subtotal.ToString("N0")</strong>
+            </div>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span>Delivery Fee</span>
+                <strong>
+                    @(order.DeliveryFee == 0
+                        ? "Free"
+                        : $"Rs. {order.DeliveryFee:N0}")
+                </strong>
+            </div>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span>Discount</span>
+                <strong>Rs. @order.Discount.ToString("N0")</strong>
+            </div>
+
+            <hr />
+
+            <div class="d-flex justify-content-between fs-5 mb-3">
+                <span>Total</span>
+                <strong class="text-purple">
+                    Rs. @order.TotalAmount.ToString("N0")
+                </strong>
+            </div>
+
+            <p>
+                <span class="badge bg-light text-dark border">
+                    Cash on Delivery
+                </span>
+                <span class="badge bg-primary">
+                    @(order.Payment?.Status.ToString() ?? "Pending")
+                </span>
+            </p>
+
+            @if (order.Status is
+                PetPals.Models.OrderStatus.Pending or
+                PetPals.Models.OrderStatus.Confirmed)
+            {
+                <form asp-controller="Orders"
+                      asp-action="Cancel"
+                      asp-route-id="@order.Id"
+                      method="post"
+                      onsubmit="return confirm('Cancel this order?');">
+                    <button type="submit"
+                            class="btn btn-outline-danger rounded-pill w-100">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel Order
+                    </button>
+                </form>
+            }
+
+            <a asp-controller="Shop"
+               asp-action="Index"
+               class="btn btn-pet-primary w-100 mt-2">
+                Shop Again
+            </a>
+        </section>
+    </aside>
+</div>
