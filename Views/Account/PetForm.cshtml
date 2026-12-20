@@ -1,0 +1,197 @@
+﻿@model PetPals.ViewModels.PetFormViewModel
+
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Pet" : "Add Pet";
+}
+
+<div class="mb-4">
+    <span class="badge bg-light text-purple border mb-2">
+        <i class="bi bi-heart"></i> Pet Profile
+    </span>
+    <h1 class="section-title mb-1">
+        @(isEdit ? "Edit Pet" : "Add Pet")
+    </h1>
+    <p class="text-muted mb-0">
+        Add pet details for better product recommendations.
+    </p>
+</div>
+
+<form asp-controller="Account"
+      asp-action="@(isEdit ? "EditPet" : "CreatePet")"
+      method="post"
+      enctype="multipart/form-data">
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger rounded-4"
+         role="alert"></div>
+
+    <div class="row g-4 align-items-start">
+        <section class="col-lg-4">
+            <section class="pet-card p-4 text-center sticky-top"
+                     style="top: 150px;">
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl"
+                         alt="@Model.Name"
+                         class="rounded-circle object-fit-cover border border-5 border-light shadow mb-3"
+                         style="width: 190px; height: 190px;" />
+                }
+                else
+                {
+                    <span class="rounded-circle bg-light text-purple d-inline-flex align-items-center justify-content-center border border-5 border-light shadow mb-3"
+                          style="width: 190px; height: 190px; font-size: 4rem;">
+                        <i class="bi bi-heart"></i>
+                    </span>
+                }
+
+                <h3 class="fw-bold">
+                    @(string.IsNullOrWhiteSpace(Model.Name)
+                        ? "Your Pet"
+                        : Model.Name)
+                </h3>
+
+                <div class="text-start">
+                    <label asp-for="ImageFile"
+                           class="form-label fw-semibold"></label>
+                    <input asp-for="ImageFile"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           class="form-control" />
+                    <div class="form-text">
+                        Choose File: JPG, JPEG, PNG, or WEBP. Maximum 5 MB.
+                    </div>
+                    <span asp-validation-for="ImageFile"
+                          class="text-danger small"></span>
+                </div>
+            </section>
+        </section>
+
+        <section class="col-lg-8">
+            <section class="pet-card p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Example: Bruno" />
+                        <span asp-validation-for="Name"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PetType"
+                               class="form-label fw-semibold"></label>
+                        <select asp-for="PetType"
+                                asp-items="Html.GetEnumSelectList<PetPals.Models.PetType>()"
+                                class="form-select"></select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Breed"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="Breed"
+                               class="form-control"
+                               placeholder="Example: Labrador, Persian" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="LifeStage"
+                               class="form-label fw-semibold"></label>
+                        <select asp-for="LifeStage"
+                                asp-items="Html.GetEnumSelectList<PetPals.Models.PetLifeStage>()"
+                                class="form-select"></select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="BreedSize"
+                               class="form-label fw-semibold"></label>
+                        <select asp-for="BreedSize"
+                                asp-items="Html.GetEnumSelectList<PetPals.Models.BreedSize>()"
+                                class="form-select"></select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="WeightKg"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="WeightKg"
+                               type="number"
+                               step="0.01"
+                               min="0"
+                               class="form-control"
+                               placeholder="Example: 12.5" />
+                        <span asp-validation-for="WeightKg"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DateOfBirth"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="DateOfBirth"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="DateOfBirth"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Gender"
+                               class="form-label fw-semibold"></label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Unknown">Unknown</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="FavoriteFlavor"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="FavoriteFlavor"
+                               class="form-control"
+                               placeholder="Example: Chicken, Salmon" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check form-switch mt-4">
+                            <input asp-for="IsPrimary"
+                                   class="form-check-input" />
+                            <label asp-for="IsPrimary"
+                                   class="form-check-label"></label>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="HealthNotes"
+                               class="form-label fw-semibold"></label>
+                        <textarea asp-for="HealthNotes"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Allergies, sensitive stomach, vet notes"></textarea>
+                    </div>
+
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                        <button type="submit"
+                                class="btn btn-pet-primary btn-lg">
+                            <i class="bi bi-check-lg"></i>
+                            @(isEdit ? "Update Pet" : "Save Pet")
+                        </button>
+
+                        <a asp-controller="Account"
+                           asp-action="Pets"
+                           class="btn btn-outline-secondary rounded-pill btn-lg">
+                            Back to My Pets
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

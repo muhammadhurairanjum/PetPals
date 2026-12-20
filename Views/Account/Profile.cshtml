@@ -1,0 +1,340 @@
+﻿@model PetPals.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<section class="pet-hero p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-md-3 text-center">
+            @if (!string.IsNullOrWhiteSpace(Model.Profile?.ProfileImageUrl))
+            {
+                <img src="@Model.Profile.ProfileImageUrl"
+                     alt="@Model.User.FullName"
+                     class="rounded-circle object-fit-cover border border-5 border-white shadow"
+                     style="width: 180px; height: 180px;" />
+            }
+            else
+            {
+                <span class="rounded-circle bg-white text-purple d-inline-flex align-items-center justify-content-center fw-bold border border-5 border-white shadow"
+                      style="width: 180px; height: 180px; font-size: 4rem;">
+                    @Model.User.FullName[..1].ToUpperInvariant()
+                </span>
+            }
+        </div>
+
+        <div class="col-md-6">
+            <span class="badge bg-white text-purple mb-2">
+                <i class="bi @(Model.IsAdmin ? "bi-shield-lock" : "bi-person")"></i>
+                @(Model.IsAdmin ? "Admin Account" : "Customer Account")
+            </span>
+
+            <h1 class="fw-bold mb-1">@Model.User.FullName</h1>
+            <p class="mb-1">
+                <i class="bi bi-envelope"></i> @Model.User.Email
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.User.PhoneNumber))
+            {
+                <p class="mb-1">
+                    <i class="bi bi-telephone"></i>
+                    @Model.User.PhoneNumber
+                </p>
+            }
+
+            <p class="mb-0">
+                <i class="bi bi-calendar-check"></i>
+                Member since @Model.User.CreatedAt.ToString("dd MMM yyyy")
+            </p>
+        </div>
+
+        <div class="col-md-3">
+            <div class="d-grid gap-2">
+                <a asp-controller="Account"
+                   asp-action="EditProfile"
+                   class="btn btn-light rounded-pill fw-bold text-purple">
+                    <i class="bi bi-pencil"></i> Edit Profile
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="Pets"
+                   class="btn btn-outline-light rounded-pill fw-bold">
+                    <i class="bi bi-heart"></i> My Pets
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="ChangePassword"
+                   class="btn btn-outline-light rounded-pill fw-bold">
+                    <i class="bi bi-key"></i> Change Password
+                </a>
+
+                @if (Model.IsAdmin)
+                {
+                    <a asp-controller="Admin"
+                       asp-action="Index"
+                       class="btn btn-warning rounded-pill fw-bold">
+                        <i class="bi bi-speedometer2"></i> Admin Panel
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Orders"
+           asp-action="Index"
+           class="admin-stat d-block h-100 text-dark">
+            <span class="admin-stat-icon">
+                <i class="bi bi-bag-check"></i>
+            </span>
+            <small class="text-muted d-block">My Orders</small>
+            <h2 class="fw-bold mb-0">@Model.OrderCount</h2>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Wishlist"
+           asp-action="Index"
+           class="admin-stat d-block h-100 text-dark">
+            <span class="admin-stat-icon">
+                <i class="bi bi-heart"></i>
+            </span>
+            <small class="text-muted d-block">Wishlist Items</small>
+            <h2 class="fw-bold mb-0">@Model.WishlistCount</h2>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="RepeatList"
+           asp-action="Index"
+           class="admin-stat d-block h-100 text-dark">
+            <span class="admin-stat-icon">
+                <i class="bi bi-arrow-repeat"></i>
+            </span>
+            <small class="text-muted d-block">Repeat List Items</small>
+            <h2 class="fw-bold mb-0">@Model.RepeatListItemCount</h2>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Account"
+           asp-action="Pets"
+           class="admin-stat d-block h-100 text-dark">
+            <span class="admin-stat-icon">
+                <i class="bi bi-heart-pulse"></i>
+            </span>
+            <small class="text-muted d-block">My Pets</small>
+            <h2 class="fw-bold mb-0">@Model.Pets.Count</h2>
+        </a>
+    </div>
+</section>
+
+<section class="row g-4 align-items-start">
+    <div class="col-lg-5">
+        <section class="pet-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-person-vcard text-purple"></i>
+                Account Preferences
+            </h3>
+
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Alternate Phone</dt>
+                <dd class="col-sm-7">
+                    @(Model.Profile?.AlternatePhone ?? "Not added")
+                </dd>
+
+                <dt class="col-sm-5">Date of Birth</dt>
+                <dd class="col-sm-7">
+                    @(Model.Profile?.DateOfBirth?.ToString("dd MMM yyyy") ??
+                      "Not added")
+                </dd>
+
+                <dt class="col-sm-5">Gender</dt>
+                <dd class="col-sm-7">
+                    @(Model.Profile?.Gender ?? "Not added")
+                </dd>
+
+                <dt class="col-sm-5">Pet Care Alerts</dt>
+                <dd class="col-sm-7">
+                    <span class="badge @(Model.Profile?.WantsPetCareAlerts == true ? "bg-success" : "bg-secondary")">
+                        @(Model.Profile?.WantsPetCareAlerts == true
+                            ? "Enabled"
+                            : "Disabled")
+                    </span>
+                </dd>
+
+                <dt class="col-sm-5">Deal Alerts</dt>
+                <dd class="col-sm-7">
+                    <span class="badge @(Model.Profile?.WantsDealAlerts == true ? "bg-success" : "bg-secondary")">
+                        @(Model.Profile?.WantsDealAlerts == true
+                            ? "Enabled"
+                            : "Disabled")
+                    </span>
+                </dd>
+            </dl>
+        </section>
+
+        <section class="pet-card p-4">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <h3 class="fw-bold mb-0">
+                    <i class="bi bi-heart text-purple"></i>
+                    My Pets
+                </h3>
+
+                <a asp-controller="Account"
+                   asp-action="CreatePet"
+                   class="btn btn-pet-primary btn-sm">
+                    <i class="bi bi-plus-lg"></i> Add Pet
+                </a>
+            </div>
+
+            @if (!Model.Pets.Any())
+            {
+                <p class="text-muted mb-0">
+                    No pet profiles yet. Add your pet for personalized shopping.
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var pet in Model.Pets)
+                    {
+                        <div class="border rounded-4 p-3 bg-white d-flex gap-3 align-items-center">
+                            @if (!string.IsNullOrWhiteSpace(pet.ImageUrl))
+                            {
+                                <img src="@pet.ImageUrl"
+                                     alt="@pet.Name"
+                                     class="rounded-circle object-fit-cover"
+                                     style="width: 58px; height: 58px;" />
+                            }
+                            else
+                            {
+                                <span class="rounded-circle bg-light text-purple d-inline-flex align-items-center justify-content-center fw-bold"
+                                      style="width: 58px; height: 58px;">
+                                    @pet.Name[..1].ToUpperInvariant()
+                                </span>
+                            }
+
+                            <div>
+                                <strong>@pet.Name</strong>
+                                @if (pet.IsPrimary)
+                                {
+                                    <span class="badge bg-success ms-1">
+                                        Primary
+                                    </span>
+                                }
+                                <br />
+                                <small class="text-muted">
+                                    @pet.PetType
+                                    @if (!string.IsNullOrWhiteSpace(pet.Breed))
+                                    {
+                                        <span> • @pet.Breed</span>
+                                    }
+                                    • @pet.LifeStage
+                                </small>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+
+    <div class="col-lg-7">
+        <section class="pet-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h3 class="fw-bold mb-0">
+                    <i class="bi bi-geo-alt text-purple"></i>
+                    Delivery Addresses
+                </h3>
+
+                <a asp-controller="Account"
+                   asp-action="CreateAddress"
+                   class="btn btn-pet-primary btn-sm">
+                    <i class="bi bi-plus-lg"></i> Add Address
+                </a>
+            </div>
+
+            @if (!Model.Addresses.Any())
+            {
+                <div class="text-center py-4">
+                    <i class="bi bi-geo-alt display-4 text-purple"></i>
+                    <h4 class="fw-bold mt-2">No saved addresses</h4>
+                    <p class="text-muted">
+                        Add a delivery address for faster checkout.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="d-grid gap-3">
+                    @foreach (var address in Model.Addresses)
+                    {
+                        <article class="border rounded-4 p-3 bg-white">
+                            <strong>@address.FullName</strong>
+                            @if (address.IsDefault)
+                            {
+                                <span class="badge bg-success ms-2">
+                                    Default
+                                </span>
+                            }
+                            <br />
+                            <span class="text-muted">
+                                @address.AddressLine1
+                                @if (!string.IsNullOrWhiteSpace(address.AddressLine2))
+                                {
+                                    <span>, @address.AddressLine2</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(address.Area))
+                                {
+                                    <span>, @address.Area</span>
+                                }
+                                , @address.City, @address.Province
+                            </span>
+                            <br />
+                            <small>
+                                <i class="bi bi-telephone"></i>
+                                @address.Phone
+                            </small>
+
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <a asp-controller="Account"
+                                   asp-action="EditAddress"
+                                   asp-route-id="@address.Id"
+                                   class="btn btn-sm btn-outline-primary rounded-pill">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+
+                                @if (!address.IsDefault)
+                                {
+                                    <form asp-controller="Account"
+                                          asp-action="SetDefaultAddress"
+                                          asp-route-id="@address.Id"
+                                          method="post">
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-success rounded-pill">
+                                            Set Default
+                                        </button>
+                                    </form>
+                                }
+
+                                <form asp-controller="Account"
+                                      asp-action="DeleteAddress"
+                                      asp-route-id="@address.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Delete this address?');">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger rounded-pill">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</section>
