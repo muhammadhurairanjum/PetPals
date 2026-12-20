@@ -1,0 +1,195 @@
+﻿@model PetPals.ViewModels.RepeatListViewModel
+
+@{
+    ViewData["Title"] = "Repeat Order List";
+}
+
+<div class="mb-4">
+    <span class="badge bg-light text-purple border mb-2">
+        <i class="bi bi-arrow-repeat"></i> Monthly Essentials
+    </span>
+    <h1 class="section-title mb-1">@Model.List.Name</h1>
+    <p class="text-muted mb-0">
+        Save food, litter, treats, and grooming products for easy reordering.
+    </p>
+</div>
+
+<div class="row g-4 align-items-start">
+    <section class="col-lg-8">
+        @if (!Model.List.Items.Any())
+        {
+            <section class="pet-card p-5 text-center">
+                <i class="bi bi-arrow-repeat display-3 text-purple"></i>
+                <h3 class="fw-bold mt-3">Your repeat list is empty</h3>
+                <p class="text-muted">
+                    Use the repeat icon on any product card to add essentials.
+                </p>
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-pet-primary btn-lg">
+                    Browse Products
+                </a>
+            </section>
+        }
+        else
+        {
+            <div class="d-grid gap-3">
+                @foreach (var item in Model.List.Items)
+                {
+                    <article class="pet-card p-3">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-3">
+                                <img src="@item.Product.ImageUrl"
+                                     alt="@item.Product.Name"
+                                     class="w-100 rounded-4 object-fit-cover"
+                                     style="height: 160px;" />
+                            </div>
+
+                            <div class="col-md-9">
+                                <span class="badge bg-light text-purple border">
+                                    @item.Product.Category.Name
+                                </span>
+                                <span class="badge bg-light text-dark border">
+                                    @item.Product.PetTypeLabel
+                                </span>
+
+                                <h4 class="fw-bold mt-2 mb-1">
+                                    @item.Product.Name
+                                </h4>
+
+                                <p class="text-muted small">
+                                    @item.Product.WeightOrSize
+                                    @if (!string.IsNullOrWhiteSpace(item.Product.Flavor))
+                                    {
+                                        <span> • @item.Product.Flavor</span>
+                                    }
+                                </p>
+
+                                <strong class="text-purple">
+                                    Rs. @item.Product.SellingPrice.ToString("N0")
+                                </strong>
+
+                                <form asp-controller="RepeatList"
+                                      asp-action="UpdateItem"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      class="row g-2 align-items-end mt-2">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Quantity</label>
+                                        <input name="quantity"
+                                               type="number"
+                                               value="@item.Quantity"
+                                               min="@item.Product.MinimumOrderQuantity"
+                                               max="@item.Product.MaximumOrderQuantity"
+                                               class="form-control" />
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Note</label>
+                                        <input name="note"
+                                               value="@item.Note"
+                                               class="form-control"
+                                               placeholder="Optional note" />
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <button type="submit"
+                                                class="btn btn-pet-primary w-100">
+                                            Update
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <form asp-controller="RepeatList"
+                                      asp-action="RemoveItem"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      class="mt-2">
+                                    <button type="submit"
+                                            class="btn btn-outline-danger rounded-pill btn-sm">
+                                        <i class="bi bi-trash"></i> Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <aside class="col-lg-4">
+        <section class="pet-card p-4 sticky-top" style="top: 150px;">
+            <h4 class="fw-bold mb-3">Repeat Settings</h4>
+
+            <form asp-controller="RepeatList"
+                  asp-action="UpdateSettings"
+                  method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">List Name</label>
+                    <input name="name"
+                           value="@Model.List.Name"
+                           class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Frequency</label>
+                    <select name="frequency"
+                            asp-items="Html.GetEnumSelectList<PetPals.Models.RepeatFrequency>()"
+                            class="form-select"></select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Next Reminder Date
+                    </label>
+                    <input name="nextReminderDate"
+                           type="date"
+                           value="@Model.List.NextReminderDate?.ToString("yyyy-MM-dd")"
+                           class="form-control" />
+                </div>
+
+                <button type="submit"
+                        class="btn btn-pet-outline w-100">
+                    Save Settings
+                </button>
+            </form>
+
+            <hr />
+
+            <div class="d-flex justify-content-between fs-5 mb-3">
+                <span>Estimated Total</span>
+                <strong class="text-purple">
+                    Rs. @Model.List.EstimatedTotal.ToString("N0")
+                </strong>
+            </div>
+
+            <form asp-controller="RepeatList"
+                  asp-action="AddAllToCart"
+                  method="post">
+                <button type="submit"
+                        class="btn btn-pet-primary btn-lg w-100"
+                        disabled="@(!Model.List.Items.Any())">
+                    <i class="bi bi-basket"></i>
+                    Add All to Cart
+                </button>
+            </form>
+        </section>
+    </aside>
+</div>
+
+@if (Model.SuggestedProducts.Any())
+{
+    <section class="mt-5">
+        <h2 class="section-title mb-4">Suggested essentials</h2>
+
+        <div class="row g-4">
+            @foreach (var product in Model.SuggestedProducts)
+            {
+                <div class="col-sm-6 col-lg-4 col-xl-3">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+    </section>
+}

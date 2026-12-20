@@ -1,0 +1,218 @@
+﻿@model PetPals.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "My Cart";
+}
+
+<div class="mb-4">
+    <span class="badge bg-light text-purple border mb-2">
+        <i class="bi bi-basket"></i> Shopping Cart
+    </span>
+    <h1 class="section-title mb-1">My Pet Cart</h1>
+    <p class="text-muted mb-0">
+        Review quantities and notes before checkout.
+    </p>
+</div>
+
+@if (Model.Cart is null || !Model.Cart.Items.Any())
+{
+    <section class="pet-card p-5 text-center">
+        <i class="bi bi-basket display-3 text-purple"></i>
+        <h3 class="fw-bold mt-3">Your cart is empty</h3>
+        <p class="text-muted">
+            Add food, toys, grooming, or care essentials for your pet.
+        </p>
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-pet-primary btn-lg">
+            Start Shopping
+        </a>
+    </section>
+}
+else
+{
+    <div class="row g-4 align-items-start">
+        <section class="col-lg-8">
+            <section class="pet-card p-4 mb-4">
+                <div class="d-flex justify-content-between gap-2">
+                    <strong>Free delivery progress</strong>
+                    <span>
+                        Rs. @Model.Subtotal.ToString("N0") /
+                        Rs. @Model.FreeDeliveryTarget.ToString("N0")
+                    </span>
+                </div>
+
+                <div class="progress mt-2" style="height: 14px;">
+                    <div class="progress-bar bg-success"
+                         role="progressbar"
+                         style="width: @Model.FreeDeliveryProgress%">
+                    </div>
+                </div>
+
+                @if (Model.AmountRemainingForFreeDelivery > 0)
+                {
+                    <p class="text-muted mt-2 mb-0">
+                        Add Rs.
+                        @Model.AmountRemainingForFreeDelivery.ToString("N0")
+                        more for free delivery.
+                    </p>
+                }
+                else
+                {
+                    <p class="text-success fw-bold mt-2 mb-0">
+                        <i class="bi bi-check-circle"></i>
+                        You have unlocked free delivery.
+                    </p>
+                }
+            </section>
+
+            <div class="d-grid gap-3">
+                @foreach (var item in Model.Cart.Items)
+                {
+                    <article class="pet-card p-3">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-3">
+                                <img src="@item.Product.ImageUrl"
+                                     alt="@item.Product.Name"
+                                     class="w-100 rounded-4 object-fit-cover"
+                                     style="height: 170px;" />
+                            </div>
+
+                            <div class="col-md-9">
+                                <div class="d-flex flex-wrap justify-content-between gap-2">
+                                    <div>
+                                        <span class="badge bg-light text-purple border">
+                                            @item.Product.Category.Name
+                                        </span>
+                                        <span class="badge bg-light text-dark border">
+                                            @item.Product.PetTypeLabel
+                                        </span>
+
+                                        <h4 class="fw-bold mt-2 mb-1">
+                                            @item.Product.Name
+                                        </h4>
+
+                                        <p class="text-muted small mb-1">
+                                            @item.Product.WeightOrSize
+                                            @if (!string.IsNullOrWhiteSpace(item.Product.Flavor))
+                                            {
+                                                <span> • @item.Product.Flavor</span>
+                                            }
+                                        </p>
+
+                                        <strong class="text-purple">
+                                            Rs. @item.UnitPrice.ToString("N0")
+                                        </strong>
+                                    </div>
+
+                                    <strong class="fs-5">
+                                        Rs. @item.LineTotal.ToString("N0")
+                                    </strong>
+                                </div>
+
+                                <form asp-controller="Cart"
+                                      asp-action="Update"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      class="row g-2 align-items-end mt-2">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Quantity</label>
+                                        <input name="quantity"
+                                               type="number"
+                                               value="@item.Quantity"
+                                               min="@item.Product.MinimumOrderQuantity"
+                                               max="@item.Product.MaximumOrderQuantity"
+                                               class="form-control" />
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Note</label>
+                                        <input name="customerNote"
+                                               value="@item.CustomerNote"
+                                               class="form-control"
+                                               placeholder="Optional note" />
+                                    </div>
+
+                                    <div class="col-md-3 d-flex gap-2">
+                                        <button type="submit"
+                                                class="btn btn-pet-primary flex-grow-1">
+                                            Update
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <form asp-controller="Cart"
+                                      asp-action="Remove"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      class="mt-2">
+                                    <button type="submit"
+                                            class="btn btn-outline-danger rounded-pill btn-sm">
+                                        <i class="bi bi-trash"></i> Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <form asp-controller="Cart"
+                  asp-action="Clear"
+                  method="post"
+                  class="mt-3"
+                  onsubmit="return confirm('Clear your complete cart?');">
+                <button type="submit"
+                        class="btn btn-outline-danger rounded-pill">
+                    <i class="bi bi-trash"></i> Clear Cart
+                </button>
+            </form>
+        </section>
+
+        <aside class="col-lg-4">
+            <section class="pet-card p-4 sticky-top" style="top: 150px;">
+                <h4 class="fw-bold mb-3">Order Summary</h4>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal</span>
+                    <strong>Rs. @Model.Subtotal.ToString("N0")</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Delivery Fee</span>
+                    <strong>
+                        @(Model.DeliveryFee == 0
+                            ? "Free"
+                            : $"Rs. {Model.DeliveryFee:N0}")
+                    </strong>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between fs-5 mb-4">
+                    <span>Total</span>
+                    <strong class="text-purple">
+                        Rs. @Model.Total.ToString("N0")
+                    </strong>
+                </div>
+
+                <a asp-controller="Checkout"
+                   asp-action="Index"
+                   class="btn btn-pet-primary btn-lg w-100">
+                    <i class="bi bi-lock"></i> Proceed to Checkout
+                </a>
+
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary rounded-pill w-100 mt-2">
+                    Continue Shopping
+                </a>
+
+                <div class="alert alert-light border rounded-4 mt-3 mb-0">
+                    <i class="bi bi-cash-coin text-purple"></i>
+                    Cash on Delivery available.
+                </div>
+            </section>
+        </aside>
+    </div>
+}

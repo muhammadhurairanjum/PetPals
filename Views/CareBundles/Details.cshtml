@@ -1,0 +1,76 @@
+﻿@model PetPals.ViewModels.CareBundleDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Bundle.Name;
+    var bundle = Model.Bundle;
+}
+
+<section class="pet-card p-4 p-lg-5 mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-6">
+            <img src="@bundle.ImageUrl"
+                 alt="@bundle.Name"
+                 class="w-100 rounded-5 object-fit-cover shadow"
+                 style="height: 430px;" />
+        </div>
+
+        <div class="col-lg-6">
+            <span class="badge bg-light text-purple border mb-2">
+                @bundle.PetType
+            </span>
+            <span class="badge bg-light text-dark border mb-2">
+                @bundle.LifeStage
+            </span>
+
+            <h1 class="section-title">@bundle.Name</h1>
+            <p class="lead text-muted">@bundle.Description</p>
+
+            <p>
+                <i class="bi bi-box-seam text-purple"></i>
+                @bundle.Items.Count product(s) included
+            </p>
+
+            <h2 class="fw-bold text-purple mb-4">
+                Rs. @bundle.TotalPrice.ToString("N0")
+            </h2>
+
+            <form asp-controller="CareBundles"
+                  asp-action="AddAllToCart"
+                  asp-route-id="@bundle.Id"
+                  method="post">
+                <button type="submit"
+                        class="btn btn-pet-primary btn-lg w-100">
+                    <i class="bi bi-basket"></i>
+                    Add Complete Bundle to Cart
+                </button>
+            </form>
+
+            <a asp-controller="CareBundles"
+               asp-action="Index"
+               class="btn btn-outline-secondary rounded-pill w-100 mt-2">
+                View All Bundles
+            </a>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2 class="section-title mb-4">Products included</h2>
+
+    <div class="row g-4">
+        @foreach (var item in bundle.Items)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <partial name="_ProductCard" model="item.Product" />
+                <div class="alert alert-light border rounded-4 mt-2 mb-0">
+                    Bundle quantity: <strong>@item.Quantity</strong>
+                    @if (!string.IsNullOrWhiteSpace(item.ItemNote))
+                    {
+                        <br />
+                        <span>@item.ItemNote</span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
