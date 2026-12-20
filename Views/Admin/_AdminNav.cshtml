@@ -1,0 +1,47 @@
+﻿@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<section class="admin-nav mb-4">
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="admin-nav-link @(action == "Index" ? "active" : "")">
+        <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+    <a asp-controller="Admin"
+       asp-action="Products"
+       class="admin-nav-link @(action is "Products" or "CreateProduct" or "EditProduct" ? "active" : "")">
+        <i class="bi bi-box-seam"></i> Products
+    </a>
+
+    <a asp-controller="Admin"
+       asp-action="Categories"
+       class="admin-nav-link @(action is "Categories" or "CreateCategory" or "EditCategory" ? "active" : "")">
+        <i class="bi bi-grid"></i> Categories
+    </a>
+
+    <a asp-controller="Admin"
+       asp-action="Orders"
+       class="admin-nav-link @(action == "Orders" ? "active" : "")">
+        <i class="bi bi-bag-check"></i> Orders
+    </a>
+
+    <a asp-controller="Admin"
+       asp-action="Customers"
+       class="admin-nav-link @(action == "Customers" ? "active" : "")">
+        <i class="bi bi-people"></i> Customers
+    </a>
+
+    <a asp-controller="Admin"
+       asp-action="Reviews"
+       class="admin-nav-link @(action == "Reviews" ? "active" : "")">
+        <i class="bi bi-star"></i> Reviews
+    </a>
+
+    <a asp-controller="Admin"
+       asp-action="Reports"
+       class="admin-nav-link @(action == "Reports" ? "active" : "")">
+        <i class="bi bi-graph-up-arrow"></i> Reports
+    </a>
+</section>

@@ -1,0 +1,185 @@
+﻿@model PetPals.ViewModels.AdminReportViewModel
+
+@{
+    ViewData["Title"] = "Admin Reports";
+}
+
+<div class="mb-4">
+    <span class="badge bg-light text-purple border mb-2">
+        <i class="bi bi-graph-up-arrow"></i> Sales Reports
+    </span>
+    <h1 class="section-title mb-1">Reports</h1>
+    <p class="text-muted mb-0">
+        Product-wise, category-wise, and order-status sales reports.
+    </p>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-4">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-bag-check"></i>
+            </span>
+            <small class="text-muted d-block">Total Orders</small>
+            <h2 class="fw-bold mb-0">@Model.TotalOrders</h2>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-cash-stack"></i>
+            </span>
+            <small class="text-muted d-block">Delivered Sales</small>
+            <h2 class="fw-bold mb-0">
+                Rs. @Model.TotalSales.ToString("N0")
+            </h2>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-receipt"></i>
+            </span>
+            <small class="text-muted d-block">
+                Average Delivered Order
+            </small>
+            <h2 class="fw-bold mb-0">
+                Rs. @Model.AverageOrderValue.ToString("N0")
+            </h2>
+        </article>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-lg-6">
+        <section class="pet-card p-4 h-100">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-box-seam text-purple"></i>
+                Product-Wise Sales
+            </h3>
+
+            @if (!Model.ProductSales.Any())
+            {
+                <p class="text-muted mb-0">
+                    Delivered product sales will appear here.
+                </p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.ProductSales)
+                            {
+                                <tr>
+                                    <td>@product.ProductName</td>
+                                    <td>@product.QuantitySold</td>
+                                    <td class="fw-bold">
+                                        Rs. @product.Revenue.ToString("N0")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="pet-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-grid text-purple"></i>
+                Category-Wise Sales
+            </h3>
+
+            @if (!Model.CategorySales.Any())
+            {
+                <p class="text-muted mb-0">
+                    Delivered category sales will appear here.
+                </p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var category in Model.CategorySales)
+                            {
+                                <tr>
+                                    <td>@category.CategoryName</td>
+                                    <td>@category.QuantitySold</td>
+                                    <td class="fw-bold">
+                                        Rs. @category.Revenue.ToString("N0")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="pet-card p-4">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-pie-chart text-purple"></i>
+                Order Status Report
+            </h3>
+
+            @if (!Model.StatusReport.Any())
+            {
+                <p class="text-muted mb-0">
+                    No order status data yet.
+                </p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Orders</th>
+                                <th>Total Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var report in Model.StatusReport)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            @report.Status
+                                        </span>
+                                    </td>
+                                    <td>@report.OrderCount</td>
+                                    <td class="fw-bold">
+                                        Rs. @report.TotalAmount.ToString("N0")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</section>

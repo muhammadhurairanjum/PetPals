@@ -1,0 +1,329 @@
+﻿@model PetPals.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="badge bg-light text-purple border mb-2">
+            <i class="bi bi-shield-lock"></i> PetPals Admin
+        </span>
+        <h1 class="section-title mb-1">Admin Dashboard</h1>
+        <p class="text-muted mb-0">
+            Manage products, categories, orders, customers, pets, and reviews.
+        </p>
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="CreateProduct"
+       class="btn btn-pet-primary btn-lg">
+        <i class="bi bi-plus-lg"></i> Add Product
+    </a>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-people"></i>
+            </span>
+            <small class="text-muted d-block">Total Users</small>
+            <h2 class="fw-bold mb-0">@Model.TotalUsers</h2>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-box-seam"></i>
+            </span>
+            <small class="text-muted d-block">Products</small>
+            <h2 class="fw-bold mb-0">@Model.TotalProducts</h2>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-heart"></i>
+            </span>
+            <small class="text-muted d-block">Pet Profiles</small>
+            <h2 class="fw-bold mb-0">@Model.TotalPets</h2>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-bag-check"></i>
+            </span>
+            <small class="text-muted d-block">Total Orders</small>
+            <h2 class="fw-bold mb-0">@Model.TotalOrders</h2>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-hourglass-split"></i>
+            </span>
+            <small class="text-muted d-block">Pending Orders</small>
+            <h2 class="fw-bold mb-0">@Model.PendingOrders</h2>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-check-circle"></i>
+            </span>
+            <small class="text-muted d-block">Delivered Orders</small>
+            <h2 class="fw-bold mb-0">@Model.DeliveredOrders</h2>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-cash-stack"></i>
+            </span>
+            <small class="text-muted d-block">Delivered Sales</small>
+            <h3 class="fw-bold mb-0">
+                Rs. @Model.TotalSales.ToString("N0")
+            </h3>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon">
+                <i class="bi bi-calendar-day"></i>
+            </span>
+            <small class="text-muted d-block">Today's Sales</small>
+            <h3 class="fw-bold mb-0">
+                Rs. @Model.TodaySales.ToString("N0")
+            </h3>
+        </article>
+    </div>
+</section>
+
+<section class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <section class="pet-card p-4 h-100">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-exclamation-triangle text-warning"></i>
+                Low Stock Warning
+            </h3>
+
+            @if (!Model.LowStockProducts.Any())
+            {
+                <p class="text-muted mb-0">
+                    No low-stock products.
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var product in Model.LowStockProducts)
+                    {
+                        <div class="border rounded-4 p-3 bg-white d-flex justify-content-between gap-3">
+                            <div>
+                                <strong>@product.Name</strong>
+                                <br />
+                                <small class="text-muted">
+                                    @product.Sku • @product.Category.Name
+                                </small>
+                            </div>
+
+                            <span class="badge @(product.StockQuantity == 0 ? "bg-danger" : "bg-warning text-dark") align-self-start">
+                                Stock: @product.StockQuantity
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="pet-card p-4 h-100">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-calendar-x text-danger"></i>
+                Near Expiry Warning
+            </h3>
+
+            @if (!Model.NearExpiryProducts.Any())
+            {
+                <p class="text-muted mb-0">
+                    No products expiring within 14 days.
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var product in Model.NearExpiryProducts)
+                    {
+                        <div class="border rounded-4 p-3 bg-white d-flex justify-content-between gap-3">
+                            <div>
+                                <strong>@product.Name</strong>
+                                <br />
+                                <small class="text-muted">
+                                    @product.Category.Name • @product.PetType
+                                </small>
+                            </div>
+
+                            <span class="badge bg-danger align-self-start">
+                                @product.ExpiryDate?.ToString("dd MMM yyyy")
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-lg-7">
+        <section class="pet-card p-4">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                <h3 class="fw-bold mb-0">
+                    <i class="bi bi-clock-history text-purple"></i>
+                    Recent Orders
+                </h3>
+
+                <a asp-controller="Admin"
+                   asp-action="Orders"
+                   class="btn btn-pet-outline btn-sm">
+                    View All
+                </a>
+            </div>
+
+            @if (!Model.RecentOrders.Any())
+            {
+                <p class="text-muted mb-0">
+                    No orders placed yet.
+                </p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.RecentOrders)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@order.OrderNumber</strong>
+                                        <br />
+                                        <small class="text-muted">
+                                            @order.PlacedAt.ToString("dd MMM yyyy")
+                                        </small>
+                                    </td>
+                                    <td>
+                                        @order.CustomerName
+                                        <br />
+                                        <small class="text-muted">
+                                            @order.User.Email
+                                        </small>
+                                    </td>
+                                    <td>@order.Items.Sum(item => item.Quantity)</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            @order.Status
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold">
+                                        Rs. @order.TotalAmount.ToString("N0")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="pet-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-trophy text-purple"></i>
+                Top Products
+            </h3>
+
+            @if (!Model.TopProducts.Any())
+            {
+                <p class="text-muted mb-0">
+                    Delivered product sales will appear here.
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var product in Model.TopProducts)
+                    {
+                        <div class="border rounded-4 p-3 bg-white d-flex justify-content-between gap-3">
+                            <div>
+                                <strong>@product.ProductName</strong>
+                                <br />
+                                <small class="text-muted">
+                                    Sold: @product.QuantitySold
+                                </small>
+                            </div>
+                            <strong>
+                                Rs. @product.Revenue.ToString("N0")
+                            </strong>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="pet-card p-4">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-pie-chart text-purple"></i>
+                Order Status Report
+            </h3>
+
+            @if (!Model.StatusReport.Any())
+            {
+                <p class="text-muted mb-0">
+                    No order status data yet.
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var report in Model.StatusReport)
+                    {
+                        <div class="border rounded-4 p-3 bg-white d-flex justify-content-between gap-3">
+                            <span>
+                                <strong>@report.Status</strong>
+                                <br />
+                                <small class="text-muted">
+                                    @report.OrderCount orders
+                                </small>
+                            </span>
+                            <strong>
+                                Rs. @report.TotalAmount.ToString("N0")
+                            </strong>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</section>

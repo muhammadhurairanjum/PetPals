@@ -1,0 +1,144 @@
+﻿@model PetPals.ViewModels.AdminReviewListViewModel
+
+@{
+    ViewData["Title"] = "Admin Reviews";
+}
+
+<div class="mb-4">
+    <span class="badge bg-light text-purple border mb-2">
+        <i class="bi bi-star"></i> Review Moderation
+    </span>
+    <h1 class="section-title mb-1">Reviews</h1>
+    <p class="text-muted mb-0">
+        Approve or delete customer pet product reviews.
+    </p>
+</div>
+
+<partial name="_AdminNav" />
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-controller="Admin"
+       asp-action="Reviews"
+       asp-route-filter="pending"
+       class="btn @(Model.Filter == "pending" ? "btn-pet-primary" : "btn-pet-outline")">
+        Pending
+    </a>
+
+    <a asp-controller="Admin"
+       asp-action="Reviews"
+       asp-route-filter="approved"
+       class="btn @(Model.Filter == "approved" ? "btn-pet-primary" : "btn-pet-outline")">
+        Approved
+    </a>
+
+    <a asp-controller="Admin"
+       asp-action="Reviews"
+       asp-route-filter="all"
+       class="btn @(Model.Filter == "all" ? "btn-pet-primary" : "btn-pet-outline")">
+        All Reviews
+    </a>
+</div>
+
+@if (!Model.Reviews.Any())
+{
+    <section class="pet-card p-5 text-center">
+        <i class="bi bi-star display-3 text-purple"></i>
+        <h3 class="fw-bold mt-3">No reviews found</h3>
+        <p class="text-muted mb-0">
+            Customer reviews will appear here for approval.
+        </p>
+    </section>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var review in Model.Reviews)
+        {
+            <article class="pet-card p-4">
+                <div class="row g-3 align-items-start">
+                    <div class="col-md-2">
+                        <img src="@(string.IsNullOrWhiteSpace(review.Product.ImageUrl) ? "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=500&q=80" : review.Product.ImageUrl)"
+                             alt="@review.Product.Name"
+                             class="img-fluid rounded-4 object-fit-cover w-100"
+                             style="height: 130px;" />
+                    </div>
+
+                    <div class="col-md-7">
+                        <span class="badge @(review.IsApproved ? "bg-success" : "bg-warning text-dark") mb-2">
+                            @(review.IsApproved ? "Approved" : "Pending Approval")
+                        </span>
+
+                        <h4 class="fw-bold mb-1">
+                            @review.Title
+                        </h4>
+
+                        <p class="mb-1">
+                            @for (var star = 1; star <= 5; star++)
+                            {
+                                <i class="bi @(star <= review.Rating ? "bi-star-fill text-warning" : "bi-star text-muted")"></i>
+                            }
+                            <span class="ms-2 text-muted">
+                                Pet acceptance:
+                                @review.PetAcceptanceRating/5
+                            </span>
+                        </p>
+
+                        <p class="text-muted mb-2">
+                            @review.Comment
+                        </p>
+
+                        <small class="text-muted">
+                            <strong>@review.User.FullName</strong>
+                            reviewed
+                            <strong>@review.Product.Name</strong>
+                            @if (!string.IsNullOrWhiteSpace(review.PetName))
+                            {
+                                <span> for @review.PetName</span>
+                            }
+                            • @review.CreatedAt.ToString("dd MMM yyyy")
+                            • Would buy again:
+                            @(review.WouldBuyAgain ? "Yes" : "No")
+                        </small>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Shop"
+                               asp-action="Details"
+                               asp-route-id="@review.ProductId"
+                               class="btn btn-pet-outline">
+                                <i class="bi bi-eye"></i> View Product
+                            </a>
+
+                            @if (!review.IsApproved)
+                            {
+                                <form asp-controller="Admin"
+                                      asp-action="ApproveReview"
+                                      asp-route-id="@review.Id"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-success rounded-pill w-100">
+                                        <i class="bi bi-check-lg"></i>
+                                        Approve Review
+                                    </button>
+                                </form>
+                            }
+
+                            <form asp-controller="Admin"
+                                  asp-action="DeleteReview"
+                                  asp-route-id="@review.Id"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this review?');">
+                                <button type="submit"
+                                        class="btn btn-outline-danger rounded-pill w-100">
+                                    <i class="bi bi-trash"></i>
+                                    Delete Review
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

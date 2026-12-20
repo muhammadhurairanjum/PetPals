@@ -1,0 +1,223 @@
+﻿@model PetPals.ViewModels.AdminProductListViewModel
+
+@{
+    ViewData["Title"] = "Admin Products";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="badge bg-light text-purple border mb-2">
+            <i class="bi bi-box-seam"></i> Product Management
+        </span>
+        <h1 class="section-title mb-1">Products</h1>
+        <p class="text-muted mb-0">
+            Add, update, deactivate, and manage pet product stock.
+        </p>
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="CreateProduct"
+       class="btn btn-pet-primary btn-lg">
+        <i class="bi bi-plus-lg"></i> Add Product
+    </a>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="pet-card p-4 mb-4">
+    <form asp-controller="Admin"
+          asp-action="Products"
+          method="get"
+          class="row g-3 align-items-end">
+        <div class="col-lg-6">
+            <label class="form-label fw-semibold">
+                Search Product
+            </label>
+            <input name="search"
+                   value="@Model.Search"
+                   class="form-control"
+                   placeholder="Search name, SKU, or brand" />
+        </div>
+
+        <div class="col-lg-4">
+            <label class="form-label fw-semibold">
+                Category
+            </label>
+            <select name="categoryId" class="form-select">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id"
+                            selected="@(Model.CategoryId == category.Id)">
+                        @category.Name
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-lg-2 d-grid">
+            <button type="submit"
+                    class="btn btn-pet-primary">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </div>
+    </form>
+</section>
+
+<section class="pet-card p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Pet Details</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Expiry</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (!Model.Products.Any())
+                {
+                    <tr>
+                        <td colspan="8"
+                            class="text-center text-muted py-5">
+                            No products found.
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var product in Model.Products)
+                {
+                    <tr>
+                        <td style="min-width: 280px;">
+                            <div class="d-flex gap-3 align-items-center">
+                                <img src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=300&q=80" : product.ImageUrl)"
+                                     alt="@product.Name"
+                                     class="rounded-4 object-fit-cover"
+                                     style="width: 72px; height: 72px;" />
+
+                                <div>
+                                    <strong>@product.Name</strong>
+                                    <br />
+                                    <small class="text-muted">
+                                        @product.Sku
+                                        @if (!string.IsNullOrWhiteSpace(product.Brand))
+                                        {
+                                            <span> • @product.Brand</span>
+                                        }
+                                    </small>
+
+                                    <div class="mt-1 d-flex flex-wrap gap-1">
+                                        @if (product.IsFeatured)
+                                        {
+                                            <span class="badge bg-primary">
+                                                Featured
+                                            </span>
+                                        }
+
+                                        @if (product.IsDealOfTheDay)
+                                        {
+                                            <span class="badge bg-danger">
+                                                Deal
+                                            </span>
+                                        }
+
+                                        @if (product.IsVetApproved)
+                                        {
+                                            <span class="badge bg-success">
+                                                Vet Approved
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>@product.Category.Name</td>
+
+                        <td>
+                            @product.PetType
+                            <br />
+                            <small class="text-muted">
+                                @product.LifeStage • @product.BreedSize
+                                @if (!string.IsNullOrWhiteSpace(product.WeightOrSize))
+                                {
+                                    <span> • @product.WeightOrSize</span>
+                                }
+                            </small>
+                        </td>
+
+                        <td>
+                            <strong>
+                                Rs. @product.SellingPrice.ToString("N0")
+                            </strong>
+
+                            @if (product.DiscountPrice.HasValue &&
+                                 product.DiscountPrice.Value < product.Price)
+                            {
+                                <br />
+                                <small class="text-muted text-decoration-line-through">
+                                    Rs. @product.Price.ToString("N0")
+                                </small>
+                            }
+                        </td>
+
+                        <td>
+                            <span class="badge @(product.StockQuantity == 0 ? "bg-danger" : product.StockQuantity <= 10 ? "bg-warning text-dark" : "bg-success")">
+                                @product.StockQuantity
+                            </span>
+                        </td>
+
+                        <td>
+                            @(product.ExpiryDate?.ToString("dd MMM yyyy") ??
+                              "No expiry")
+                        </td>
+
+                        <td>
+                            <span class="badge @(product.IsActive ? "bg-success" : "bg-secondary")">
+                                @(product.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a asp-controller="Shop"
+                                   asp-action="Details"
+                                   asp-route-id="@product.Id"
+                                   class="btn btn-sm btn-outline-primary rounded-pill"
+                                   title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <a asp-controller="Admin"
+                                   asp-action="EditProduct"
+                                   asp-route-id="@product.Id"
+                                   class="btn btn-sm btn-outline-warning rounded-pill"
+                                   title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <form asp-controller="Admin"
+                                      asp-action="DeleteProduct"
+                                      asp-route-id="@product.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Delete or deactivate this product?');">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger rounded-pill"
+                                            title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
