@@ -180,7 +180,7 @@ The workflow:
 Published image:
 
 ```text
-ghcr.io/sufyansajid286-rgb/petpals:latest
+ghcr.io/muhammadhurairanjum/petpals:latest
 ```
 
 ## Payment
