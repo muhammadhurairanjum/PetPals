@@ -1,8 +1,272 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model PetPals.ViewModels.HomeViewModel
+
+@{
+    ViewData["Title"] = "Happy Pets, Happy Homes";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="pet-hero p-4 p-lg-5 mb-5">
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-6">
+            <span class="badge bg-white text-purple rounded-pill px-3 py-2 mb-3">
+                <i class="bi bi-heart"></i>
+                Food, toys, grooming & care
+            </span>
+
+            <h1 class="display-4 fw-bold mb-3">
+                Everything your pet loves, delivered with care.
+            </h1>
+
+            <p class="lead">
+                Shop premium food, playful toys, grooming essentials,
+                cozy beds, and complete care bundles for dogs, cats,
+                birds, fish, rabbits, and small pets.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-light btn-lg rounded-pill fw-bold text-purple">
+                    <i class="bi bi-shop"></i> Shop Pet Essentials
+                </a>
+
+                <a asp-controller="CareBundles"
+                   asp-action="Index"
+                   class="btn btn-outline-light btn-lg rounded-pill fw-bold">
+                    <i class="bi bi-gift"></i> View Care Bundles
+                </a>
+            </div>
+
+            <div class="row g-3 mt-4">
+                <div class="col-4">
+                    <h3 class="fw-bold mb-0">24+</h3>
+                    <small>Pet products</small>
+                </div>
+                <div class="col-4">
+                    <h3 class="fw-bold mb-0">8</h3>
+                    <small>Categories</small>
+                </div>
+                <div class="col-4">
+                    <h3 class="fw-bold mb-0">COD</h3>
+                    <small>Cash on Delivery</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=1200&q=80"
+                 alt="Happy dog with family"
+                 class="pet-hero-img" />
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-5">
+    <div class="col-sm-6 col-xl-3">
+        <div class="feature-card">
+            <span class="feature-icon">
+                <i class="bi bi-patch-check"></i>
+            </span>
+            <h5 class="fw-bold mt-3">Vet Approved</h5>
+            <p class="text-muted mb-0">
+                Selected health and nutrition essentials.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="feature-card">
+            <span class="feature-icon">
+                <i class="bi bi-truck"></i>
+            </span>
+            <h5 class="fw-bold mt-3">Free Delivery</h5>
+            <p class="text-muted mb-0">
+                Free delivery on orders of Rs. 3,000 or more.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="feature-card">
+            <span class="feature-icon">
+                <i class="bi bi-arrow-repeat"></i>
+            </span>
+            <h5 class="fw-bold mt-3">Repeat Orders</h5>
+            <p class="text-muted mb-0">
+                Save monthly food and care essentials.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="feature-card">
+            <span class="feature-icon">
+                <i class="bi bi-cash-coin"></i>
+            </span>
+            <h5 class="fw-bold mt-3">Cash on Delivery</h5>
+            <p class="text-muted mb-0">
+                Pay when your pet supplies arrive.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <span class="badge bg-light text-purple border mb-2">
+                Shop by Category
+            </span>
+            <h2 class="section-title mb-0">Find care for every pet</h2>
+        </div>
+
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-pet-outline">
+            View All Products
+        </a>
+    </div>
+
+    <div class="row g-4 text-center">
+        @foreach (var category in Model.Categories)
+        {
+            <div class="col-6 col-md-4 col-xl-3">
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   asp-route-category="@category.Slug"
+                   class="pet-card d-block h-100 p-4 text-dark">
+                    <img src="@category.ImageUrl"
+                         alt="@category.Name"
+                         class="category-circle mb-3" />
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi @category.IconClass text-purple"></i>
+                        @category.Name
+                    </h5>
+                    <p class="text-muted small mb-0">
+                        @category.Description
+                    </p>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <span class="badge bg-danger mb-2">
+                <i class="bi bi-lightning"></i> Limited Deals
+            </span>
+            <h2 class="section-title mb-0">Deals your pet will love</h2>
+        </div>
+
+        <a asp-controller="Shop"
+           asp-action="Index"
+           asp-route-dealsOnly="true"
+           class="btn btn-pet-outline">
+            View Deals
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var product in Model.Deals)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <partial name="_ProductCard" model="product" />
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="text-center mb-4">
+        <span class="badge bg-light text-purple border mb-2">
+            Complete Care
+        </span>
+        <h2 class="section-title">Pet care bundles</h2>
+        <p class="text-muted">
+            Food, treats, toys, and grooming essentials packed together.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var bundle in Model.CareBundles)
+        {
+            <div class="col-md-6 col-xl-4">
+                <article class="bundle-card">
+                    <img src="@bundle.ImageUrl"
+                         alt="@bundle.Name"
+                         class="bundle-image" />
+
+                    <div class="p-4">
+                        <span class="badge bg-light text-purple border mb-2">
+                            @bundle.PetType
+                        </span>
+
+                        <h4 class="fw-bold">@bundle.Name</h4>
+                        <p class="text-muted">@bundle.Description</p>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong class="product-price">
+                                Rs. @bundle.TotalPrice.ToString("N0")
+                            </strong>
+
+                            <a asp-controller="CareBundles"
+                               asp-action="Details"
+                               asp-route-id="@bundle.Id"
+                               class="btn btn-pet-primary">
+                                View Bundle
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <h2 class="section-title mb-4">Popular for dogs</h2>
+
+    <div class="row g-4">
+        @foreach (var product in Model.DogProducts)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <partial name="_ProductCard" model="product" />
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <h2 class="section-title mb-4">Popular for cats</h2>
+
+    <div class="row g-4">
+        @foreach (var product in Model.CatProducts)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <partial name="_ProductCard" model="product" />
+            </div>
+        }
+    </div>
+</section>
+
+<section class="pet-hero p-4 p-lg-5">
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-8">
+            <h2 class="fw-bold">Never run out of pet essentials</h2>
+            <p class="lead mb-0">
+                Create a repeat-order list for monthly food, litter,
+                treats, and grooming products.
+            </p>
+        </div>
+
+        <div class="col-lg-4 text-lg-end">
+            <a asp-controller="RepeatList"
+               asp-action="Index"
+               class="btn btn-light btn-lg rounded-pill fw-bold text-purple">
+                <i class="bi bi-arrow-repeat"></i>
+                Create Repeat List
+            </a>
+        </div>
+    </div>
+</section>
