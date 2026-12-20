@@ -1,0 +1,111 @@
+﻿@model List<PetPals.Models.Notification>
+
+@{
+    ViewData["Title"] = "Notifications";
+    var unreadCount = ViewBag.UnreadCount as int? ?? 0;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="badge bg-light text-purple border mb-2">
+            <i class="bi bi-bell"></i> Updates
+        </span>
+        <h1 class="section-title mb-1">Notifications</h1>
+        <p class="text-muted mb-0">
+            You have @unreadCount unread notification(s).
+        </p>
+    </div>
+
+    @if (unreadCount > 0)
+    {
+        <form asp-controller="Notifications"
+              asp-action="MarkAllRead"
+              method="post">
+            <button type="submit" class="btn btn-pet-outline">
+                <i class="bi bi-check2-all"></i>
+                Mark All Read
+            </button>
+        </form>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <section class="pet-card p-5 text-center">
+        <i class="bi bi-bell display-3 text-purple"></i>
+        <h3 class="fw-bold mt-3">No notifications yet</h3>
+        <p class="text-muted">
+            Order and pet-care updates will appear here.
+        </p>
+    </section>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var notification in Model)
+        {
+            var icon = notification.Type switch
+            {
+                PetPals.Models.NotificationType.OrderPlaced =>
+                    "bi-bag-check",
+                PetPals.Models.NotificationType.OrderStatusChanged =>
+                    "bi-truck",
+                PetPals.Models.NotificationType.OrderCancelled =>
+                    "bi-x-circle",
+                PetPals.Models.NotificationType.RepeatOrderReminder =>
+                    "bi-arrow-repeat",
+                PetPals.Models.NotificationType.PetCareTip =>
+                    "bi-heart-pulse",
+                PetPals.Models.NotificationType.DealAlert =>
+                    "bi-lightning",
+                PetPals.Models.NotificationType.ReviewApproved =>
+                    "bi-star",
+                PetPals.Models.NotificationType.LowStock =>
+                    "bi-exclamation-triangle",
+                PetPals.Models.NotificationType.NearExpiry =>
+                    "bi-calendar-x",
+                _ => "bi-bell"
+            };
+
+            <article class="pet-card p-4 @(notification.IsRead ? "" : "notification-unread")">
+                <div class="d-flex gap-3">
+                    <span class="feature-icon flex-shrink-0">
+                        <i class="bi @icon"></i>
+                    </span>
+
+                    <div class="flex-grow-1">
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <h5 class="fw-bold mb-1">
+                                @notification.Title
+                                @if (!notification.IsRead)
+                                {
+                                    <span class="badge bg-danger ms-2">
+                                        New
+                                    </span>
+                                }
+                            </h5>
+
+                            <small class="text-muted">
+                                @notification.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                            </small>
+                        </div>
+
+                        <p class="text-muted mb-3">
+                            @notification.Message
+                        </p>
+
+                        <form asp-controller="Notifications"
+                              asp-action="Open"
+                              asp-route-id="@notification.Id"
+                              method="post">
+                            <button type="submit"
+                                    class="btn btn-pet-primary btn-sm">
+                                Open Update
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}
