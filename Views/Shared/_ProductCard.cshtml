@@ -1,0 +1,231 @@
+﻿@model PetPals.Models.Product
+
+@{
+    var quantityId = $"quantity-{Model.Id}";
+}
+
+<article class="product-card">
+    <div class="position-relative">
+        <a asp-controller="Shop"
+           asp-action="Details"
+           asp-route-id="@Model.Id">
+            <img src="@Model.ImageUrl"
+                 alt="@Model.Name"
+                 class="product-image" />
+        </a>
+
+        <div class="position-absolute top-0 start-0 p-3 d-flex flex-wrap gap-1">
+            @if (Model.IsDealOfTheDay)
+            {
+                <span class="badge bg-danger pet-badge">
+                    <i class="bi bi-lightning"></i> Deal
+                </span>
+            }
+
+            @if (Model.IsVetApproved)
+            {
+                <span class="badge bg-success pet-badge">
+                    <i class="bi bi-patch-check"></i> Vet Approved
+                </span>
+            }
+
+            @if (Model.IsOrganic)
+            {
+                <span class="badge bg-warning text-dark pet-badge">
+                    Organic
+                </span>
+            }
+        </div>
+
+        <form asp-controller="Wishlist"
+              asp-action="Add"
+              method="post"
+              class="position-absolute top-0 end-0 p-3">
+            <input type="hidden" name="productId" value="@Model.Id" />
+            <button type="submit"
+                    class="pet-icon-btn"
+                    title="Add to wishlist">
+                <i class="bi bi-heart"></i>
+            </button>
+        </form>
+    </div>
+
+    <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex flex-wrap gap-1 mb-2">
+            <span class="badge bg-light text-purple border">
+                @Model.Category.Name
+            </span>
+            <span class="badge bg-light text-dark border">
+                @Model.PetTypeLabel
+            </span>
+            <span class="badge bg-light text-dark border">
+                @Model.LifeStageLabel
+            </span>
+        </div>
+
+        <h5 class="fw-bold mb-1">
+            <a asp-controller="Shop"
+               asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="text-dark">
+                @Model.Name
+            </a>
+        </h5>
+
+        <p class="text-muted small mb-2">
+            @Model.ShortDescription
+        </p>
+
+        <div class="small text-muted mb-2">
+            @if (!string.IsNullOrWhiteSpace(Model.Brand))
+            {
+                <span><i class="bi bi-award"></i> @Model.Brand</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.WeightOrSize))
+            {
+                <span class="ms-2">
+                    <i class="bi bi-box"></i> @Model.WeightOrSize
+                </span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Flavor))
+            {
+                <span class="ms-2">
+                    <i class="bi bi-stars"></i> @Model.Flavor
+                </span>
+            }
+        </div>
+
+        @if (Model.IsExpired)
+        {
+            <span class="badge bg-danger align-self-start mb-2">
+                Expired
+            </span>
+        }
+        else if (Model.IsNearExpiry)
+        {
+            <span class="badge bg-warning text-dark align-self-start mb-2">
+                Near Expiry: @Model.ExpiryDate?.ToString("dd MMM yyyy")
+            </span>
+        }
+
+        <div class="mt-auto">
+            <div class="d-flex align-items-end gap-2 mb-1">
+                <span class="product-price">
+                    Rs. @Model.SellingPrice.ToString("N0")
+                </span>
+
+                @if (Model.DiscountPrice.HasValue &&
+                     Model.DiscountPrice.Value < Model.Price)
+                {
+                    <span class="old-price">
+                        Rs. @Model.Price.ToString("N0")
+                    </span>
+                }
+            </div>
+
+            <p class="small mb-3 @(Model.IsInStock ? "text-success" : "text-danger")">
+                <i class="bi @(Model.IsInStock ? "bi-check-circle" : "bi-x-circle")"></i>
+                @(Model.IsInStock
+                    ? $"{Model.StockQuantity} in stock"
+                    : "Out of stock")
+            </p>
+
+            <div class="quantity-control mb-3">
+                <button type="button"
+                        onclick="changeQuantity('@quantityId', -1)">
+                    −
+                </button>
+                <input id="@quantityId"
+                       type="number"
+                       value="1"
+                       min="@Model.MinimumOrderQuantity"
+                       max="@Model.MaximumOrderQuantity"
+                       readonly />
+                <button type="button"
+                        onclick="changeQuantity('@quantityId', 1)">
+                    +
+                </button>
+            </div>
+
+            <div class="d-grid gap-2">
+                <form asp-controller="Checkout"
+                      asp-action="BuyNow"
+                      method="post">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden"
+                           name="quantity"
+                           value="1"
+                           data-quantity-for="@quantityId" />
+                    <button type="submit"
+                            class="btn btn-pet-orange w-100"
+                            disabled="@(!Model.IsInStock || Model.IsExpired)">
+                        <i class="bi bi-lightning"></i> Buy Now
+                    </button>
+                </form>
+
+                <div class="row g-2">
+                    <div class="col-8">
+                        <form asp-controller="Cart"
+                              asp-action="Add"
+                              method="post">
+                            <input type="hidden" name="productId" value="@Model.Id" />
+                            <input type="hidden"
+                                   name="quantity"
+                                   value="1"
+                                   data-quantity-for="@quantityId" />
+                            <button type="submit"
+                                    class="btn btn-pet-primary w-100"
+                                    disabled="@(!Model.IsInStock || Model.IsExpired)">
+                                <i class="bi bi-basket"></i> Add to Cart
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-4">
+                        <form asp-controller="RepeatList"
+                              asp-action="AddProduct"
+                              method="post">
+                            <input type="hidden" name="productId" value="@Model.Id" />
+                            <input type="hidden"
+                                   name="quantity"
+                                   value="1"
+                                   data-quantity-for="@quantityId" />
+                            <button type="submit"
+                                    class="btn btn-pet-outline w-100"
+                                    title="Add to repeat order list">
+                                <i class="bi bi-arrow-repeat"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+
+<script>
+    if (!window.petPalsQuantityReady) {
+        window.petPalsQuantityReady = true;
+
+        window.changeQuantity = function (inputId, change) {
+            const input = document.getElementById(inputId);
+
+            if (!input) {
+                return;
+            }
+
+            const min = parseInt(input.min || '1');
+            const max = parseInt(input.max || '10');
+            let value = parseInt(input.value || '1') + change;
+
+            value = Math.max(min, Math.min(max, value));
+            input.value = value;
+
+            document
+                .querySelectorAll(`[data-quantity-for="${inputId}"]`)
+                .forEach(hidden => hidden.value = value);
+        };
+    }
+</script>

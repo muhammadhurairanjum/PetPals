@@ -1,0 +1,442 @@
+﻿@model PetPals.ViewModels.ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var product = Model.Product;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a asp-controller="Shop" asp-action="Index">Shop</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a asp-controller="Shop"
+               asp-action="Index"
+               asp-route-category="@product.Category.Slug">
+                @product.Category.Name
+            </a>
+        </li>
+        <li class="breadcrumb-item active">@product.Name</li>
+    </ol>
+</nav>
+
+<section class="pet-card p-4 p-lg-5 mb-4">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="position-relative">
+                <img src="@product.ImageUrl"
+                     alt="@product.Name"
+                     class="w-100 rounded-5 object-fit-cover shadow"
+                     style="height: 520px;" />
+
+                <div class="position-absolute top-0 start-0 p-3 d-flex flex-wrap gap-1">
+                    @if (product.IsDealOfTheDay)
+                    {
+                        <span class="badge bg-danger pet-badge">
+                            Deal of the Day
+                        </span>
+                    }
+                    @if (product.IsVetApproved)
+                    {
+                        <span class="badge bg-success pet-badge">
+                            Vet Approved
+                        </span>
+                    }
+                    @if (product.IsGrainFree)
+                    {
+                        <span class="badge bg-warning text-dark pet-badge">
+                            Grain Free
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="d-flex flex-wrap gap-1 mb-2">
+                <span class="badge bg-light text-purple border">
+                    @product.Category.Name
+                </span>
+                <span class="badge bg-light text-dark border">
+                    @product.PetTypeLabel
+                </span>
+                <span class="badge bg-light text-dark border">
+                    @product.LifeStageLabel
+                </span>
+                <span class="badge bg-light text-dark border">
+                    @product.BreedSize
+                </span>
+            </div>
+
+            <h1 class="section-title">@product.Name</h1>
+
+            <p class="text-muted">
+                SKU: @product.Sku
+                @if (!string.IsNullOrWhiteSpace(product.Brand))
+                {
+                    <span> • Brand: @product.Brand</span>
+                }
+            </p>
+
+            <p class="mb-3">
+                <span class="text-warning">
+                    @for (var star = 1; star <= 5; star++)
+                    {
+                        <i class="bi @(star <= Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star")"></i>
+                    }
+                </span>
+                <strong>@Model.AverageRating.ToString("0.0")</strong>
+                <span class="text-muted">
+                    (@Model.Reviews.Count review(s))
+                </span>
+                <span class="badge bg-light text-purple border ms-2">
+                    Pet acceptance:
+                    @Model.AveragePetAcceptanceRating.ToString("0.0")/5
+                </span>
+            </p>
+
+            <p class="lead">@product.ShortDescription</p>
+
+            <div class="d-flex align-items-end gap-2 mb-3">
+                <span class="display-6 fw-bold text-purple">
+                    Rs. @product.SellingPrice.ToString("N0")
+                </span>
+
+                @if (product.DiscountPrice.HasValue &&
+                     product.DiscountPrice.Value < product.Price)
+                {
+                    <span class="old-price fs-5">
+                        Rs. @product.Price.ToString("N0")
+                    </span>
+                }
+            </div>
+
+            <div class="row g-2 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="border rounded-4 p-3 h-100 bg-white">
+                        <small class="text-muted">Stock</small>
+                        <strong class="d-block">@product.StockQuantity</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="border rounded-4 p-3 h-100 bg-white">
+                        <small class="text-muted">Weight / Size</small>
+                        <strong class="d-block">
+                            @(product.WeightOrSize ?? "Standard")
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="border rounded-4 p-3 h-100 bg-white">
+                        <small class="text-muted">Flavor</small>
+                        <strong class="d-block">
+                            @(product.Flavor ?? "Not applicable")
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="border rounded-4 p-3 h-100 bg-white">
+                        <small class="text-muted">Expiry</small>
+                        <strong class="d-block">
+                            @(product.ExpiryDate?.ToString("dd MMM yyyy") ??
+                              "Not applicable")
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quantity-control mb-3">
+                <button type="button"
+                        onclick="changeDetailsQuantity(-1)">
+                    −
+                </button>
+                <input id="detailsQuantity"
+                       type="number"
+                       value="1"
+                       min="@product.MinimumOrderQuantity"
+                       max="@product.MaximumOrderQuantity"
+                       readonly />
+                <button type="button"
+                        onclick="changeDetailsQuantity(1)">
+                    +
+                </button>
+            </div>
+
+            <div class="d-grid gap-2">
+                <form asp-controller="Checkout"
+                      asp-action="BuyNow"
+                      method="post">
+                    <input type="hidden" name="productId" value="@product.Id" />
+                    <input type="hidden"
+                           name="quantity"
+                           value="1"
+                           data-details-quantity />
+                    <button type="submit"
+                            class="btn btn-pet-orange btn-lg w-100"
+                            disabled="@(!product.IsInStock || product.IsExpired)">
+                        <i class="bi bi-lightning"></i> Buy Now
+                    </button>
+                </form>
+
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <form asp-controller="Cart"
+                              asp-action="Add"
+                              method="post">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden"
+                                   name="quantity"
+                                   value="1"
+                                   data-details-quantity />
+                            <button type="submit"
+                                    class="btn btn-pet-primary btn-lg w-100"
+                                    disabled="@(!product.IsInStock || product.IsExpired)">
+                                <i class="bi bi-basket"></i> Add to Cart
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-md-3">
+                        <form asp-controller="Wishlist"
+                              asp-action="Add"
+                              method="post">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <button type="submit"
+                                    class="btn btn-pet-outline btn-lg w-100"
+                                    title="Add to wishlist">
+                                <i class="bi bi-heart"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-md-3">
+                        <form asp-controller="RepeatList"
+                              asp-action="AddProduct"
+                              method="post">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden"
+                                   name="quantity"
+                                   value="1"
+                                   data-details-quantity />
+                            <button type="submit"
+                                    class="btn btn-pet-outline btn-lg w-100"
+                                    title="Add to repeat order list">
+                                <i class="bi bi-arrow-repeat"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-light border rounded-4 mt-4 mb-0">
+                <i class="bi bi-truck text-purple"></i>
+                Free delivery on orders of Rs. 3,000+.
+                Cash on Delivery is available.
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4 mb-5">
+    <div class="col-lg-7">
+        <section class="pet-card p-4 h-100">
+            <h3 class="fw-bold">Product Description</h3>
+            <p>@product.Description</p>
+
+            @if (!string.IsNullOrWhiteSpace(product.Ingredients))
+            {
+                <h5 class="fw-bold mt-4">Ingredients</h5>
+                <p>@product.Ingredients</p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(product.FeedingGuide))
+            {
+                <h5 class="fw-bold mt-4">Feeding Guide</h5>
+                <p>@product.FeedingGuide</p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(product.CareInstructions))
+            {
+                <h5 class="fw-bold mt-4">Care Instructions</h5>
+                <p class="mb-0">@product.CareInstructions</p>
+            }
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="pet-card p-4 h-100">
+            <h3 class="fw-bold">Reviews</h3>
+
+            @if (!Model.Reviews.Any())
+            {
+                <p class="text-muted">
+                    No approved reviews yet. Delivered customers can
+                    review this product.
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-3 mb-4">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <article class="border rounded-4 p-3 bg-white">
+                            <div class="d-flex justify-content-between gap-2">
+                                <strong>@review.Title</strong>
+                                <span class="text-warning">
+                                    @for (var star = 1; star <= 5; star++)
+                                    {
+                                        <i class="bi @(star <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                </span>
+                            </div>
+
+                            <p class="mb-1">@review.Comment</p>
+
+                            <small class="text-muted">
+                                @review.User.FullName •
+                                @review.CreatedAt.ToString("dd MMM yyyy")
+                                @if (!string.IsNullOrWhiteSpace(review.PetName))
+                                {
+                                    <span> • Pet: @review.PetName</span>
+                                }
+                            </small>
+
+                            <div class="mt-2">
+                                <span class="badge bg-light text-purple border">
+                                    Pet acceptance:
+                                    @review.PetAcceptanceRating/5
+                                </span>
+                                @if (review.WouldBuyAgain)
+                                {
+                                    <span class="badge bg-success">
+                                        Would buy again
+                                    </span>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+
+            @if (Model.CanReview)
+            {
+                <form asp-controller="Reviews"
+                      asp-action="Create"
+                      method="post"
+                      class="border rounded-4 p-3 bg-white">
+                    <input type="hidden" name="productId" value="@product.Id" />
+
+                    <h5 class="fw-bold">Write a Review</h5>
+
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label">Rating</label>
+                            <select name="rating" class="form-select">
+                                <option value="5">5 - Excellent</option>
+                                <option value="4">4 - Good</option>
+                                <option value="3">3 - Average</option>
+                                <option value="2">2 - Poor</option>
+                                <option value="1">1 - Very Poor</option>
+                            </select>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label">Pet Acceptance</label>
+                            <select name="petAcceptanceRating" class="form-select">
+                                <option value="5">5 - Loved it</option>
+                                <option value="4">4 - Liked it</option>
+                                <option value="3">3 - Okay</option>
+                                <option value="2">2 - Disliked it</option>
+                                <option value="1">1 - Refused it</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Pet Name</label>
+                        <input name="petName"
+                               class="form-control"
+                               placeholder="Example: Bruno" />
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Title</label>
+                        <input name="title"
+                               class="form-control"
+                               required
+                               maxlength="150" />
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Comment</label>
+                        <textarea name="comment"
+                                  class="form-control"
+                                  rows="3"
+                                  required
+                                  maxlength="2000"></textarea>
+                    </div>
+
+                    <div class="form-check mt-3">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="wouldBuyAgain"
+                               value="true"
+                               checked />
+                        <label class="form-check-label">
+                            I would buy this again
+                        </label>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-pet-primary w-100 mt-3">
+                        Submit Review
+                    </button>
+                </form>
+            }
+            else if (Model.HasReviewed)
+            {
+                <div class="alert alert-success rounded-4 mb-0">
+                    You have already reviewed this product.
+                </div>
+            }
+        </section>
+    </div>
+</section>
+
+@if (Model.RelatedProducts.Any())
+{
+    <section>
+        <h2 class="section-title mb-4">Related pet products</h2>
+
+        <div class="row g-4">
+            @foreach (var related in Model.RelatedProducts)
+            {
+                <div class="col-sm-6 col-lg-4 col-xl-3">
+                    <partial name="_ProductCard" model="related" />
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        function changeDetailsQuantity(change) {
+            const input = document.getElementById('detailsQuantity');
+            const min = parseInt(input.min || '1');
+            const max = parseInt(input.max || '10');
+            let value = parseInt(input.value || '1') + change;
+
+            value = Math.max(min, Math.min(max, value));
+            input.value = value;
+
+            document
+                .querySelectorAll('[data-details-quantity]')
+                .forEach(hidden => hidden.value = value);
+        }
+    </script>
+}
