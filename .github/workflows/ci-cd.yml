@@ -60,5 +60,5 @@ jobs:
           file: ./Dockerfile
           push: true
           tags: |
-  ghcr.io/muhammadhurairanjum/petpals:latest
-  ghcr.io/muhammadhurairanjum/petpals:${{ github.sha }}
+            ghcr.io/muhammadhurairanjum/petpals:latest
+            ghcr.io/muhammadhurairanjum/petpals:${{ github.sha }}
